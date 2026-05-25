@@ -19,8 +19,8 @@ body {
 }
 
 .calculadora {
-    border: 0.2rem rgb(235, 233, 233) solid;
-    border-bottom: 0.4rem rgb(235, 233, 233) solid;
+    border: 0.2rem rgb(185, 183, 183) solid;
+    border-bottom: 0.4rem rgb(185, 183, 183) solid;
     border-radius: 2rem;
     width: 40rem;
     height: auto;
