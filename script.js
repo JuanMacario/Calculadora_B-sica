@@ -1,20 +1,17 @@
 let botones = document.querySelectorAll('.boton')
 let operadores = document.querySelectorAll('.operador')
 let input = document.querySelector('#CajaActual')
+let botonBorrar = document.querySelector('#borrar')
 
+let contadorPuntos = 0
 let bandera = true
 
 botones.forEach(btn => {
     btn.addEventListener('click', (event) => {
         input.value += event.target.textContent
-        // if (event.target.textContent == ".") {
-        //     if (bandera) {
-        //         input.value += event.target.textContent
-        //         bandera = !bandera
-        //     }
-        // } else {
-        //     input.value += event.target.textContent
-        // }
+        if (event.target.textContent == ".") {
+            contadorPuntos++
+        }
     })
 })
 
@@ -51,75 +48,80 @@ const operacion = () => {
 
     datos = operacionLarga.trim().split(' ')
 
-    for (let b = 0; b < datos.length; b++) {
+    if (datos.length >= 3) {
 
-        if (datos[b] == "") {
-            let signos = datos[b - 1] + datos[b + 1]
-            switch (signos) {
-                case '+-':
-                    datos.splice(b - 1, 3, '-')
-                    break;
-                case '++':
-                    datos.splice(b - 1, 3, '+')
-                    break;
-                case '--':
-                    datos.splice(b - 1, 3, '+')
-                    break;
-                case '-+':
-                    datos.splice(b - 1, 3, '-')
-                    break;
-                case '*-':
-                    datos.splice(b, 3, parseFloat(datos[b + 2]) * -1)
+        for (let b = 0; b < datos.length; b++) {
 
-                    break;
-                case '*+':
-                    datos.splice(b - 1, 3, '*')
-                    break;
-                case '/+':
-                    datos.splice(b - 1, 3, '/')
-                    break;
-                case '/-':
-                    datos.splice(b, 3, parseFloat(datos[b + 2]) * -1)
-                    break;
-                default:
-                    return 'Math Error'
+            if (datos[b] == "") {
+                let signos = datos[b - 1] + datos[b + 1]
+                switch (signos) {
+                    case '+-':
+                        datos.splice(b - 1, 3, '-')
+                        break;
+                    case '++':
+                        datos.splice(b - 1, 3, '+')
+                        break;
+                    case '--':
+                        datos.splice(b - 1, 3, '+')
+                        break;
+                    case '-+':
+                        datos.splice(b - 1, 3, '-')
+                        break;
+                    case '*-':
+                        datos.splice(b, 3, parseFloat(datos[b + 2]) * -1)
+
+                        break;
+                    case '*+':
+                        datos.splice(b - 1, 3, '*')
+                        break;
+                    case '/+':
+                        datos.splice(b - 1, 3, '/')
+                        break;
+                    case '/-':
+                        datos.splice(b, 3, parseFloat(datos[b + 2]) * -1)
+                        break;
+                    default:
+                        return 'Math Error'
+                }
+
+            } else if (operadores.includes(datos[b]) && b == 0) {
+                if (datos[b] == '-') {
+                    datos[b + 1] = parseFloat(datos[b + 1]) * -1
+                } else {
+                    datos[b + 1] = parseFloat(datos[b + 1]) * 1
+                }
+                datos.shift()
             }
+        }
 
-        } else if (operadores.includes(datos[b]) && b == 0) {
-            if (datos[b] == '-') {
-                datos[b + 1] = parseFloat(datos[b + 1]) * -1
+        for (let i = 0; i <= datos.length; i++) {
+            if (operadores.includes(datos[i])) {
+                operadoresTamanio++
+            }
+        }
+
+        datos = buscarMultiplicacion(datos)
+
+
+        for (let j = 0; j < operadoresTamanio; j++) {
+            if (datos.length >= 3) {
+                let decimales = controlDecimales(datos)
+                if (decimales) {
+                    input.value = 'Doble punto'
+                    return;
+                }
+                resultado = calcular(datos)
             } else {
-                datos[b + 1] = parseFloat(datos[b + 1]) * 1
+                resultado = datos[0]
             }
-            datos.shift()
         }
+        console.log(resultado)
+        input.value = resultado
+    } else {
+        console.log(datos)
+        input.value = datos
     }
 
-    console.log(datos)
-
-    for (let i = 0; i <= datos.length; i++) {
-        if (operadores.includes(datos[i])) {
-            operadoresTamanio++
-        }
-    }
-
-    datos = buscarMultiplicacion(datos)
-
-
-    for (let j = 0; j < operadoresTamanio; j++) {
-        if (datos.length >= 3) {
-            let decimales = controlDecimales(datos)
-            if (decimales) {
-                input.value = 'Doble punto'
-                return;
-            }
-            resultado = calcular(datos)
-        } else {
-            resultado = datos[0]
-        }
-    }
-
-    input.value = resultado
 }
 
 const calcular = (datos) => {
@@ -176,11 +178,18 @@ operadores.forEach(operador => {
     })
 })
 
+botonBorrar.addEventListener('click', () => {
+    input.value = input.value.slice(0, -2)
+})
+
+
 const controlDecimales = (arreglo) => {
     let count = 0
-    //[2.5.5, +, 3]
+    //[2.5, +, 2.5]
     for (let i = 0; i < arreglo.length; i++) {
+        count = 0
         for (let j = 0; j < arreglo[i].length; j++) {
+
             if (arreglo[i][j] == '.') {
                 count++
             }
